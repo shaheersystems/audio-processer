@@ -9,10 +9,34 @@ const props = defineProps({
   isLoading: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['seek'])
+const emit = defineEmits(['seek', 'update-entries'])
 
 const searchQuery = ref('')
 const isEditing = ref(false)
+
+// Working copy of entries while editing, so Cancel can discard changes.
+const drafts = ref([])
+
+function startEditing() {
+  drafts.value = props.entries.map(e => ({ ...e }))
+  isEditing.value = true
+}
+
+function cancelEditing() {
+  drafts.value = []
+  isEditing.value = false
+}
+
+function saveEditing() {
+  emit('update-entries', drafts.value.map(e => ({ ...e })))
+  drafts.value = []
+  isEditing.value = false
+}
+
+function updateEntryText({ id, text }) {
+  const draft = drafts.value.find(e => e.id === id)
+  if (draft) draft.text = text
+}
 
 // Set of active speaker filters; empty = show all
 const activeSpeakers = ref(new Set())
@@ -33,7 +57,8 @@ function toggleSpeaker(speaker) {
 }
 
 const filteredEntries = computed(() => {
-  let result = props.entries
+  // While editing, render the working drafts so edits are reflected live.
+  let result = isEditing.value ? drafts.value : props.entries
 
   if (activeSpeakers.value.size > 0) {
     result = result.filter(e => activeSpeakers.value.has(e.speaker))
@@ -111,7 +136,7 @@ function speakerClasses(speaker, active) {
           <button
             type="button"
             class="h-[34px] px-3 text-sm text-mid border border-[var(--border-subtle)] rounded-[4px] hover:bg-[var(--border-subtle)]/30 transition-colors cursor-pointer flex items-center gap-1.5"
-            @click="isEditing = true"
+            @click="startEditing"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -134,7 +159,7 @@ function speakerClasses(speaker, active) {
           <button
             type="button"
             class="h-[34px] px-3 text-sm text-mid border border-[var(--border-subtle)] rounded-[4px] hover:bg-[var(--border-subtle)]/30 transition-colors cursor-pointer flex items-center gap-1.5"
-            @click="isEditing = false"
+            @click="cancelEditing"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"/>
@@ -145,7 +170,7 @@ function speakerClasses(speaker, active) {
           <button
             type="button"
             class="h-[34px] px-3 text-sm text-white bg-primary border border-primary rounded-[4px] hover:bg-primary/90 transition-colors cursor-pointer flex items-center gap-1.5"
-            @click="isEditing = false"
+            @click="saveEditing"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"/>
@@ -202,7 +227,9 @@ function speakerClasses(speaker, active) {
           :data-entry-id="entry.id"
           :entry="entry"
           :is-active="entry.id === activeEntryId"
+          :is-editing="isEditing"
           @seek="emit('seek', $event)"
+          @update="updateEntryText"
         />
       </template>
     </div>

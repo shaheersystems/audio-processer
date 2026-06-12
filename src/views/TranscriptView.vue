@@ -48,6 +48,12 @@ onMounted(async () => {
 function onPlayerReady(waveformEl) {
   audio.init(waveformEl, audioUrl)
 }
+
+// Persist edited transcript segments back into state.
+// TODO: also PUT to your API here, e.g. PUT /api/transcripts/:id
+function onUpdateEntries(updated) {
+  entries.value = updated
+}
 </script>
 
 <template>
@@ -127,6 +133,7 @@ function onPlayerReady(waveformEl) {
           :current-time="audioCurrentTime"
           :is-loading="isLoading"
           @seek="seekTo($event)"
+          @update-entries="onUpdateEntries"
         />
         <AIAssistant
           v-else
@@ -162,6 +169,7 @@ function onPlayerReady(waveformEl) {
                   :current-time="audioCurrentTime"
                   :is-loading="isLoading"
                   @seek="seekTo($event)"
+                  @update-entries="onUpdateEntries"
                 />
               </div>
             </div>

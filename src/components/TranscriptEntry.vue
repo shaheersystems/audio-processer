@@ -5,9 +5,14 @@ import { SPEAKER_META } from '../data/transcript.js'
 const props = defineProps({
   entry: { type: Object, required: true },
   isActive: { type: Boolean, default: false },
+  isEditing: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['seek'])
+const emit = defineEmits(['seek', 'update'])
+
+function onTextInput(e) {
+  emit('update', { id: props.entry.id, text: e.target.value })
+}
 
 const speakerColor = computed(() => SPEAKER_META[props.entry.speaker]?.color ?? 'slate')
 
@@ -32,13 +37,14 @@ function formatTime(secs) {
 
 <template>
   <div
-    class="px-4 py-3 cursor-pointer transition-colors"
+    class="px-4 py-3 transition-colors"
     :class="[
+      isEditing ? 'cursor-default' : 'cursor-pointer',
       isActive
         ? 'bg-primary/5 border-l-2 border-primary'
         : 'border-l-2 border-transparent hover:bg-[var(--border-subtle)]/20',
     ]"
-    @click="emit('seek', entry.startTime)"
+    @click="!isEditing && emit('seek', entry.startTime)"
   >
     <!-- Speaker + timestamp -->
     <div class="flex items-center gap-3 mb-2">
@@ -62,7 +68,15 @@ function formatTime(secs) {
     </div>
 
     <!-- Transcript text -->
-    <p class="text-[15px] text-dark leading-relaxed">
+    <textarea
+      v-if="isEditing"
+      :value="entry.text"
+      rows="2"
+      class="w-full text-[15px] text-dark leading-relaxed bg-input border border-[var(--border-subtle)] rounded-[4px] px-3 py-2 resize-y focus:outline-none focus:border-primary/40 transition-colors"
+      @input="onTextInput"
+      @click.stop
+    />
+    <p v-else class="text-[15px] text-dark leading-relaxed">
       <template v-for="(seg, i) in textSegments" :key="i">
         <span
           v-if="seg.highlight"
