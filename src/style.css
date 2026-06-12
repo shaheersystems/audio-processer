@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #a61313;
+  --color-page: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-input: #fcfdfd;
+  --color-dark: #0f1a24;
+  --color-mid: #292d37;
+  --color-muted: #5a6a7a;
+  --color-faint: #646874;
+  --color-error: #e12b13;
+}
+
+/* ── Splitpanes gutter override ───────────────────────── */
+.splitpanes__splitter {
+  background: transparent !important;
+  border: none !important;
+  width: 8px !important;
+  min-width: 8px !important;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.splitpanes__splitter::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 32px;
+  background: rgba(18, 112, 160, 0.18);
+  border-radius: 99px;
+  transition: background 0.15s;
+}
+
+.splitpanes__splitter:hover::before,
+.splitpanes__splitter:active::before {
+  background: #a61313;
+}
+
+/* ── Base ──────────────────────────────────────────────── */
+@layer base {
+  :root {
+    --border-subtle: rgba(18, 112, 160, 0.12);
+  }
+
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  * {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+}
